@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h2>{{ user.name }} — transaction history</h2>
+  <p>Current balance:
+    {% if balance > 0 %}<span class="plus">gets {{ balance|rupees }}</span>
+    {% elif balance < 0 %}<span class="minus">owes {{ (-balance)|rupees }}</span>
+    {% else %}settled{% endif %}
+  </p>
+  <table>
+    <tr><th>Expense</th><th>Total</th><th>Paid</th><th>Share</th></tr>
+    {% for r in rows %}
+    <tr><td>{{ r.description }}<br><small>{{ r.created_at }}</small></td>
+        <td>{{ r.total|rupees }}</td><td>{{ r.paid|rupees }}</td><td>{{ r.share|rupees }}</td></tr>
+    {% else %}<tr><td colspan="4">No expenses yet.</td></tr>{% endfor %}
+  </table>
+  <h3>Settlements</h3>
+  {% for p in payments %}
+  <p>{{ p.payer_name }} paid {{ p.receiver_name }} {{ p.amount|rupees }} <small>{{ p.created_at }}</small></p>
+  {% else %}<p>No payments yet.</p>{% endfor %}
+</section>
+{% endblock %}

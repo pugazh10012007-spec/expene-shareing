@@ -1,0 +1,16 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f1f4f9; color: #202124; }
+header { background: #1a73e8; padding: 16px; text-align: center; }
+header a { color: #fff; text-decoration: none; font-size: 1.3rem; font-weight: 600; }
+main { max-width: 640px; margin: auto; padding: 12px; }
+section { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px #0002; }
+input, select, button { font: inherit; padding: 8px; margin: 4px 0; border: 1px solid #ccd; border-radius: 8px; }
+input:not([type=checkbox]) { width: 100%; box-sizing: border-box; }
+button { background: #1a73e8; color: #fff; border: 0; cursor: pointer; }
+.row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.member { min-width: 130px; }
+.chip { display: inline-block; background: #e8f0fe; padding: 5px 12px; margin: 3px; border-radius: 20px; text-decoration: none; }
+.flash { background: #fef7e0; padding: 10px; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; }
+td, th { border-bottom: 1px solid #eee; padding: 8px 4px; text-align: left; }
+article { border-bottom: 1px solid #eee; padding: 8px 0; }
+.plus { color: #188038; } .minus { color: #d93025; }

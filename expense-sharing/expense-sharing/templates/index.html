@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+  <h2>Users</h2>
+  <form method="post" action="{{ url_for('add_user') }}" class="row">
+    <input name="name" placeholder="Name" maxlength="40" required>
+    <button>Add user</button>
+  </form>
+  <p>{% for u in users %}<a class="chip" href="{{ url_for('history', user_id=u.id) }}">{{ u.name }}</a>{% else %}Add at least two users.{% endfor %}</p>
+</section>
+
+{% if users %}
+<section>
+  <h2>Add expense</h2>
+  <form method="post" action="{{ url_for('add_expense') }}">
+    <input name="description" placeholder="Description (e.g. Dinner)" maxlength="100" required>
+    <input name="amount" type="number" step="0.01" min="0.01" placeholder="Amount (₹)" required>
+    <label>Paid by
+      <select name="paid_by">{% for u in users %}<option value="{{ u.id }}">{{ u.name }}</option>{% endfor %}</select>
+    </label>
+    <label>Split type
+      <select name="split_type"><option value="equal">Equal</option><option value="custom">Custom</option></select>
+    </label>
+    <p>Shared among (fill the share boxes only for a custom split):</p>
+    {% for u in users %}
+    <div class="row">
+      <label class="member"><input type="checkbox" name="members" value="{{ u.id }}" checked> {{ u.name }}</label>
+      <input name="share_{{ u.id }}" type="number" step="0.01" min="0" placeholder="Share (₹)">
+    </div>
+    {% endfor %}
+    <button>Save expense</button>
+  </form>
+</section>
+{% endif %}
+
+<section>
+  <h2>Balance summary</h2>
+  <table>
+    <tr><th>User</th><th>Status</th></tr>
+    {% for u in users %}
+    <tr><td>{{ u.name }}</td><td>
+      {% if net[u.id] > 0 %}<span class="plus">gets {{ net[u.id]|rupees }}</span>
+      {% elif net[u.id] < 0 %}<span class="minus">owes {{ (-net[u.id])|rupees }}</span>
+      {% else %}settled{% endif %}
+    </td></tr>
+    {% endfor %}
+  </table>
+  <h3>Who pays whom</h3>
+  {% for payer, receiver, amount in debts %}
+  <form method="post" action="{{ url_for('settle') }}" class="row">
+    <span>{{ names[payer] }} → {{ names[receiver] }}: <b>{{ amount|rupees }}</b></span>
+    <input type="hidden" name="payer" value="{{ payer }}">
+    <input type="hidden" name="receiver" value="{{ receiver }}">
+    <input type="hidden" name="amount" value="{{ '%.2f'|format(amount / 100) }}">
+    <button>Mark paid</button>
+  </form>
+  {% else %}<p>Nothing pending.</p>{% endfor %}
+</section>
+
+<section>
+  <h2>All expenses</h2>
+  {% for e in expenses %}
+  <article>
+    <b>{{ e.description }}</b> — {{ e.amount|rupees }} ({{ e.split_type }} split)<br>
+    <small>Paid by {{ e.payer }} on {{ e.created_at }}</small><br>
+    <small>{% for name, share in shares[e.id] %}{{ name }}: {{ share|rupees }}{% if not loop.last %}, {% endif %}{% endfor %}</small>
+  </article>
+  {% else %}<p>No expenses yet.</p>{% endfor %}
+</section>
+{% endblock %}
